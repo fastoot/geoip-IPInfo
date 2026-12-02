@@ -145,6 +145,17 @@ func (g *GeoLite2CountryMMDBIn) generateEntries(content []byte, entries map[stri
 		if len(g.Want) > 0 && !g.Want[name] {
 			continue
 		}
+		isIPv4 := subnet.IP.To4() != nil
+		switch g.OnlyIPType {
+		case lib.IPv4:
+			if !isIPv4 {
+				continue
+			}
+		case lib.IPv6:
+			if isIPv4 {
+				continue
+			}
+		}
 
 		entry, found := entries[name]
 		if !found {
